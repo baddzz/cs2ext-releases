@@ -1,0 +1,30 @@
+name: Discord Release Notification
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%S.000Z")
+          curl -s -H "Content-Type: application/json" -X POST "$DISCORD_WEBHOOK_URL" -d "$(cat <<PAYLOAD
+          {
+            "username": "Cs2",
+            "embeds": [
+              {
+                "title": "Cs2",
+                "description": "Version $TAG",
+                "color": 12534002,
+                "timestamp": "$TIMESTAMP"
+              }
+            ]
+          }
+          PAYLOAD
+          )"
